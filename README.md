@@ -51,21 +51,26 @@ This project implements a **distributed API gateway** that enforces **global rat
 
 ## Quick Start
 
+### 1. Clone Project
 ```bash
-### 1. Clone and enter directory
 git clone https://github.com/aqeedah/5710_project
 cd 5710_project
+```
 
 ### 2. Configure Redis Cloud (free tier)
+```bash
 # Sign up at https://upstash.com
 # Create database → Copy connection string
-
+```
 ### 3. Set up environment
+```bash
 cp .env.example .env
 # Edit .env with your Redis Cloud URL
+```
 
 ### 4. Build and run
 
+```bash
 # Build all containers
 docker-compose build --no-cache
 
@@ -74,9 +79,11 @@ docker-compose up -d
 
 # Verify all containers are running
 docker-compose ps
+```
 
 ### 5. Test System
 
+```bash
 # Run the complete test suite
 python3 test_client.py --all
 ```
