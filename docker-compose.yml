@@ -1,0 +1,74 @@
+services:
+  # 3 Gateway Instances for distributed demo
+  gateway-1:
+    build: ./gateway
+    container_name: gateway-1
+    env_file:
+      - .env
+    environment:
+      - INSTANCE_ID=gateway-1
+    networks:
+      - gateway-net
+    depends_on:
+      - backend
+
+  gateway-2:
+    build: ./gateway
+    container_name: gateway-2
+    env_file:
+      - .env
+    environment:
+      - INSTANCE_ID=gateway-2
+    networks:
+      - gateway-net
+    depends_on:
+      - backend
+
+  gateway-3:
+    build: ./gateway
+    container_name: gateway-3
+    env_file:
+      - .env
+    environment:
+      - INSTANCE_ID=gateway-3
+    networks:
+      - gateway-net
+    depends_on:
+      - backend
+
+  # Nginx Load Balancer
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-lb
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - gateway-1
+      - gateway-2
+      - gateway-3
+    networks:
+      - gateway-net
+
+  # Backend Service
+  backend:
+    build: ./backend
+    container_name: backend-service
+    env_file:
+      - .env
+    networks:
+      - gateway-net
+
+  # Local Redis (fallback)
+  redis-local:
+    image: redis:7-alpine
+    container_name: redis-local
+    ports:
+      - "6379:6379"
+    networks:
+      - gateway-net
+
+networks:
+  gateway-net:
+    driver: bridge
