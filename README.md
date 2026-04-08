@@ -79,9 +79,11 @@ docker-compose ps
 
 # Run the complete test suite
 python3 test_client.py --all
+```
 
-# Testing Commands
+## Testing Commands
 
+```bash
 # Check system health
 python3 test_client.py --health
 
@@ -99,9 +101,11 @@ python3 test_client.py --slow
 
 # Run all tests
 python3 test_client.py --all
+```
 
-# Manual API Testing
+## Manual API Testing
 
+```bash
 # Get JWT token
 curl -X POST http://localhost:8080/auth/token \
   -H "Content-Type: application/json" \
@@ -116,10 +120,12 @@ curl http://localhost:8080/health
 
 # View Prometheus metrics
 curl http://localhost:8080/metrics
+```
 
-# Failure Scenarios
+## Failure Scenarios
 
-# Scenario 1: Gateway Instance Crash
+### Scenario 1: Gateway Instance Crash
+```bash
 # Start continuous requests
 python3 test_client.py --username crash_test --tier free --requests 100 --delay 0.05 &
 
@@ -132,9 +138,11 @@ docker logs nginx-lb --tail 10
 
 # Restart failed gateway
 docker start gateway-1
+```
 
-# Scenario 2: Redis Failure (Local Redis)
+### Scenario 2: Redis Failure (Local Redis)
 
+```bash
 # Check health before failure
 curl http://localhost:8080/health
 
@@ -153,15 +161,30 @@ docker start redis-local
 # Automatic recovery after 30 seconds
 sleep 30
 curl http://localhost:8080/health
+```
 
-# Scenario 2b: Redis Failure (Upstash Cloud)
+### Scenario 2b: Redis Failure (Upstash Cloud)
+
+```bash
 # Run failure with wrong password demo script
 ./redis_failure.sh
+```
 
-# Scenario 3: Slow Backend Timeout
+### Scenario 3: Slow Backend Timeout
+
+```bash
 # Get token
 TOKEN=$(curl -s -X POST http://localhost:8080/auth/token -H "Content-Type: application/json" -d '{"username":"test","tier":"free"}' | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
 
 # Test with 5-second delay (triggers 504 timeout)
 curl "http://localhost:8080/api/slow?delay=5" -H "Authorization: Bearer $TOKEN"
 # Expected: 504 Gateway Timeout after 2 seconds
+```
+
+## License
+This project was developed for academic purposes as part of ENGR 5710G – Network Computing at Ontario Tech University.
+
+## Acknowledgments
+- Professor Dr. Qusay H. Mahmoud for course guidance
+- ENGR 5710G course materials for distributed systems concepts
+- FastAPI, Redis, and Docker communities for excellent documentation
