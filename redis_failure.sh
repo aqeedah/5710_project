@@ -7,18 +7,18 @@ echo "STEP 1: Health BEFORE failure"
 curl -s http://localhost:8080/health | python3 -m json.tool
 echo ""
 
-# Step 2: Update docker-compose with wrong password and restart
+# Step 2: Update .env with wrong password and restart
 echo "STEP 2: Changing Redis password to simulate outage..."
-cd /Users/simoni/projects/5710_project
+cp .env .env.backup
 
-# Temporarily modify docker-compose with wrong password
-sed -i.bak 's/\(REDIS_URL=rediss:\/\/default:\)[^@]*\(@.*\)/\1WRONG_PASSWORD\2/' docker-compose.yml
+# Temporarily modify .env with wrong password
+sed -i '' 's/REDIS_PASSWORD=.*/REDIS_PASSWORD=WRONG_PASSWORD_123/' .env
 
-# Restart gateways
-docker compose restart gateway-1 gateway-2 gateway-3
-sleep 5
+# RECREATE containers
+docker compose up -d --force-recreate gateway-1 gateway-2 gateway-3
+sleep 8
 
-echo "  Gateways restarted with wrong Redis password!"
+echo "  Gateways recreated with wrong Redis password!"
 echo ""
 
 # Step 3: Check health during failure
@@ -33,9 +33,9 @@ echo ""
 
 # Step 5: Restore correct password
 echo "STEP 5: Restoring correct Redis password..."
-mv dockercompose.yml.bak docker-compose.yml
-docker compose restart gateway-1 gateway-2 gateway-3
-sleep 5
+mv .env.backup .env
+docker compose up -d --force-recreate gateway-1 gateway-2 gateway-3
+sleep 8
 
 # Step 6: Wait for circuit breaker
 echo "STEP 6: Waiting for circuit breaker to close (30 seconds)..."
